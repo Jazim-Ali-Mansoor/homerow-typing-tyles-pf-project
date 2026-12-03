@@ -2,6 +2,12 @@
 #include <conio.h>
 using namespace std;
 #include <cstdlib>
+
+
+
+#include<chrono>
+#include<thread>
+
 const int ROW=12;
 const int COL=8;
 void instructions(){
@@ -21,24 +27,31 @@ void instructions(){
 
 }
 
-
-
-
+void keyDropDown(){
+    cout << "\033[1;1H";
+    for (int i = 0; i < ROW ; i++) {
+       cout << "| [X]" << flush;
+       this_thread::sleep_for(chrono::milliseconds(500));
+       cout << "\b\b\b" << "   " << flush;
+       cout << '\n';
+    }
+}
 
 void grid(){
 
     for (int r = 0; r < ROW; r++) {
         cout << "|";
         for (int c = 0; c < COL; c++) {
-            cout << "    ";
+            cout << "     ";
             cout<<"|";
         }
         cout << "\n";
     }
-   
 }
+
 int main(){
     system("cls");
     instructions();
     grid();
+    keyDropDown();
 }
