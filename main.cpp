@@ -27,14 +27,18 @@ void instructions(){
 
 }
 
-void keyDropDown(){
-    cout << "\033[1;1H";
-    for (int i = 0; i < ROW ; i++) {
-       cout << "| [X]" << flush;
-       this_thread::sleep_for(chrono::milliseconds(500));
-       cout << "\b\b\b" << "   " << flush;
-       cout << '\n';
+void keyDropDown(int col, char keyChar) {
+    int screenCol = (col * 6) + 3; // calculate x-coord inside the chosen column
+    for (int r = 0; r < ROW; r++) {
+        int screenRow = r + 1;     // calculate y-coord --> 1-indexed
+        cout << "\033[" << screenRow << ";" << screenCol << "H"  << "[" << keyChar << "]" << flush; //move cursor to (screenRow, screenCol) and print the tile
+        this_thread::sleep_for(chrono::milliseconds(500));
+        // erase the tile using backspace
+        cout << "\b\b\b   " << flush;
     }
+
+    // // move our cursor safely below the grid when finished!!!!!!!!
+    // cout << "\033[" << (ROW + 1) << ";1H";
 }
 
 void grid(){
@@ -53,5 +57,5 @@ int main(){
     system("cls");
     instructions();
     grid();
-    keyDropDown();
+    keyDropDown(6,'X');
 }
