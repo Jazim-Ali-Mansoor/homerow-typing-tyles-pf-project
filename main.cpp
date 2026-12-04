@@ -2,12 +2,8 @@
 #include <conio.h>
 using namespace std;
 #include <cstdlib>
-
-
-
 #include<chrono>
 #include<thread>
-
 const int ROW=12;
 const int COL=8;
 void instructions(){
@@ -23,26 +19,17 @@ void instructions(){
     cout << "  Press ENTER to start...";
     cin.get();
     system("cls");
-
-
 }
-
-void keyDropDown(int col, char keyChar) {
+//Plus 1 Draw Erase
+void drawKey(int screenRow,int col, char keyChar) {
     int screenCol = (col * 6) + 3; // calculate x-coord inside the chosen column
-    for (int r = 0; r < ROW; r++) {
-        int screenRow = r + 1;     // calculate y-coord --> 1-indexed
-        cout << "\033[" << screenRow << ";" << screenCol << "H"  << "[" << keyChar << "]" << flush; //move cursor to (screenRow, screenCol) and print the tile
-        this_thread::sleep_for(chrono::milliseconds(500));
-        // erase the tile using backspace
-        cout << "\b\b\b   " << flush;
-    }
-
-    // // move our cursor safely below the grid when finished!!!!!!!!
-    // cout << "\033[" << (ROW + 1) << ";1H";
+    cout << "\033[" << screenRow << ";" << screenCol << "H"  << "[" << keyChar << "]" << flush; //move cursor to (screenRow, screenCol) and print the tile
 }
-
+void erase(int screenRow, int col){
+    int screenCol = (col * 6) + 3;
+    cout <<"\033[" <<screenRow<<";"<< screenCol <<"H" << "   " << flush;   
+}
 void grid(){
-
     for (int r = 0; r < ROW; r++) {
         cout << "|";
         for (int c = 0; c < COL; c++) {
@@ -52,10 +39,17 @@ void grid(){
         cout << "\n";
     }
 }
-
 int main(){
     system("cls");
     instructions();
     grid();
-    keyDropDown(6,'X');
+    for(int i = 1; i<=ROW; i++){
+        drawKey(i,3,'X');
+        drawKey(i,0,'S');
+        this_thread::sleep_for(chrono::milliseconds(500));
+        erase(i,0);
+        erase(i,3);
+    } 
+    //move our cursor safely below the grid when finished!
+    cout << "\033[" << (ROW + 1) << ";1H";
 }
