@@ -1,11 +1,22 @@
 #include <iostream>
 #include <conio.h>
+
 using namespace std;
 #include <cstdlib>
-#include<chrono>
-#include<thread>
-const int ROW=12;
-const int COL=8;
+#include <ctime>
+#include <chrono>
+#include <thread>
+
+const int ROW = 12;
+const int COL = 8;
+
+struct Tile {
+    int row;
+    int col;
+    char ch;
+    bool active;
+};
+
 void instructions(){
     cout<<"\n";
     cout<<"--------------------------\n";
@@ -20,36 +31,79 @@ void instructions(){
     cin.get();
     system("cls");
 }
-//Plus 1 Draw Erase
-void drawKey(int screenRow,int col, char keyChar) {
-    int screenCol = (col * 6) + 3; // calculate x-coord inside the chosen column
-    cout << "\033[" << screenRow << ";" << screenCol << "H"  << "[" << keyChar << "]" << flush; //move cursor to (screenRow, screenCol) and print the tile
+
+void drawKey(int screenRow, int col, char keyChar) {
+    int screenCol = (col * 6) + 3;
+    cout << "\033[" << screenRow << ";" << screenCol << "H" << "[" << keyChar << "]" << flush;
 }
+
 void erase(int screenRow, int col){
     int screenCol = (col * 6) + 3;
-    cout <<"\033[" <<screenRow<<";"<< screenCol <<"H" << "   " << flush;   
+    cout << "\033[" << screenRow << ";" << screenCol << "H" << "   " << flush;
 }
+
 void grid(){
     for (int r = 0; r < ROW; r++) {
         cout << "|";
         for (int c = 0; c < COL; c++) {
             cout << "     ";
-            cout<<"|";
+            cout << "|";
         }
         cout << "\n";
     }
 }
+
 int main(){
     system("cls");
     instructions();
     grid();
-    for(int i = 1; i<=ROW; i++){
-        drawKey(i,3,'X');
-        drawKey(i,0,'S');
+    
+    srand(time(0));
+
+    const int MAX = 20;
+    Tile tiles[MAX];
+    for (int i = 0; i < MAX; i++) {
+        tiles[i].active = false;
+    }
+    const char keys[] = "asdfjkl;";
+
+    const int SPAWN_TICKS = 40;// spawning stops after this many ticks
+    int tick = 0;
+    // keep running until spawning is over AND every tile has finished
+    while (true) {
+        //spawn one tile every 4 ticks 
+        if (tick < SPAWN_TICKS && tick % 4 == 0) {
+            for (int i = 0; i < MAX; i++) { //btw this MAX is our total indexes of the tile array
+                if (!tiles[i].active) {
+                    tiles[i].row = 1;
+                    tiles[i].col = rand() % COL;
+                    tiles[i].ch = keys[tiles[i].col];
+                    tiles[i].active = true;
+                    break;
+                }
+            }
+        }
+        //draw all active tiles
+        for (int i = 0; i < MAX; i++)
+            if (tiles[i].active)
+                drawKey(tiles[i].row, tiles[i].col, tiles[i].ch);
+
+        //sleep happens for all drawn tilrs at one time
         this_thread::sleep_for(chrono::milliseconds(500));
-        erase(i,0);
-        erase(i,3);
-    } 
-    //move our cursor safely below the grid when finished!
+        //erase all
+        bool anyActive = false;
+        for (int i = 0; i < MAX; i++) {
+            if (tiles[i].active) {
+                erase(tiles[i].row, tiles[i].col);
+                tiles[i].row++;
+                if (tiles[i].row > ROW) tiles[i].active = false;
+                else anyActive = true;
+            }
+        }
+        tick++;
+        // stop when no more spawning and no tile is left
+        if (tick >= SPAWN_TICKS && !anyActive) break;
+    }
+    // move cursor safely below the grid
     cout << "\033[" << (ROW + 1) << ";1H";
 }
