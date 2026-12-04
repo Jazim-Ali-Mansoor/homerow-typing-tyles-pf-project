@@ -132,6 +132,9 @@ int main(){
     }
     // move cursor below the grid
     cout << "\033[" << (ROW + 1) << ";1H"<<endl;
+    cout<< "Your Final Score:"<<score<<endl;
+    
+
 
 
 }
