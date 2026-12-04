@@ -46,6 +46,7 @@ int main(){
     for(int i = 1; i<=ROW; i++){
         drawKey(i,3,'X');
         drawKey(i,0,'S');
+
         this_thread::sleep_for(chrono::milliseconds(500));
         erase(i,0);
         erase(i,3);
