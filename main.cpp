@@ -9,6 +9,7 @@ using namespace std;
 
 const int ROW = 12;
 const int COL = 8;
+const char keys[] = "asdfjkl;";
 
 struct Tile {
     int row;
@@ -51,13 +52,37 @@ void grid(){
         }
         cout << "\n";
     }
+    for (int i = 0; i < 8; i++) {
+    cout << "  [" << keys[i] << "] ";}
+}
+
+void keyhandle(Tile tiles[], int maximum, int &score){
+    if (!_kbhit()) {
+        return;
+    }
+    char userpress=getch();
+    int lowest=-1;
+    int saverow=-1;
+    for (int i=0;i<maximum;i++){
+        if (userpress==tiles[i].ch and tiles[i].active==true and tiles[i].row>lowest){
+            lowest=tiles[i].row;
+            saverow=i;
+        }
+    }
+    if (saverow != -1 and tiles[saverow].ch == userpress) {
+        erase(tiles[saverow].row, tiles[saverow].col);
+        tiles[saverow].active = false;
+        score += 1;
+       cout << "\033[" << (ROW + 2) << ";1HScore: " << score << "   " << flush;
+    }
+
 }
 
 int main(){
     system("cls");
     instructions();
     grid();
-    
+    int score=0;
     srand(time(0));
 
     const int MAX = 20;
@@ -65,7 +90,7 @@ int main(){
     for (int i = 0; i < MAX; i++) {
         tiles[i].active = false;
     }
-    const char keys[] = "asdfjkl;";
+   
 
     const int SPAWN_TICKS = 40;// spawning stops after this many ticks
     int tick = 0;
@@ -89,6 +114,7 @@ int main(){
                 drawKey(tiles[i].row, tiles[i].col, tiles[i].ch);
 
         //sleep happens for all drawn tilrs at one time
+        keyhandle(tiles, MAX, score);
         this_thread::sleep_for(chrono::milliseconds(500));
         //erase all
         bool anyActive = false;
@@ -104,6 +130,8 @@ int main(){
         // stop when no more spawning and no tile is left
         if (tick >= SPAWN_TICKS && !anyActive) break;
     }
-    // move cursor safely below the grid
-    cout << "\033[" << (ROW + 1) << ";1H";
+    // move cursor below the grid
+    cout << "\033[" << (ROW + 1) << ";1H"<<endl;
+
+
 }
