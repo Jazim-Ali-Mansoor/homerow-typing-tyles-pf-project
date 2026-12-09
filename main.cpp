@@ -1,23 +1,26 @@
 #include <iostream>
 #include <conio.h>
 
+//for music
+#include <windows.h>
+#include <mmsystem.h>
+
 using namespace std;
 #include <cstdlib>
 #include <ctime>
 #include <chrono>
 #include <thread>
 
+
 const int ROW = 12;
 const int COL = 8;
 const char keys[] = "asdfjkl;";
-
 struct Tile {
     int row;
     int col;
     char ch;
     bool active;
 };
-
 void instructions(){
     cout<<"\n";
     cout<<"--------------------------\n";
@@ -32,17 +35,14 @@ void instructions(){
     cin.get();
     system("cls");
 }
-
 void drawKey(int screenRow, int col, char keyChar) {
     int screenCol = (col * 6) + 3;
     cout << "\033[" << screenRow << ";" << screenCol << "H" << "[" << keyChar << "]" << flush;
 }
-
 void erase(int screenRow, int col){
     int screenCol = (col * 6) + 3;
     cout << "\033[" << screenRow << ";" << screenCol << "H" << "   " << flush;
 }
-
 void grid(){
     for (int r = 0; r < ROW; r++) {
         cout << "|";
@@ -55,7 +55,6 @@ void grid(){
     for (int i = 0; i < 8; i++) {
     cout << "  [" << keys[i] << "] ";}
 }
-
 void keyhandle(Tile tiles[], int maximum, int &score){
     if (!_kbhit()) {
         return;
@@ -75,12 +74,11 @@ void keyhandle(Tile tiles[], int maximum, int &score){
         score += 1;
        cout << "\033[" << (ROW + 2) << ";1HScore: " << score << "   " << flush;
     }
-
 }
-
 int main(){
     system("cls");
     instructions();
+    PlaySound(TEXT("mainTrack.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
     grid();
     int score=0;
     srand(time(0));
@@ -90,14 +88,12 @@ int main(){
     for (int i = 0; i < MAX; i++) {
         tiles[i].active = false;
     }
-   
-
     const int SPAWN_TICKS = 40;// spawning stops after this many ticks
     int tick = 0;
     // keep running until spawning is over AND every tile has finished
     while (true) {
         //spawn one tile every 4 ticks 
-        if (tick < SPAWN_TICKS && tick % 4 == 0) {
+        if (tick < SPAWN_TICKS && tick % 4 == 0) { 
             for (int i = 0; i < MAX; i++) { //btw this MAX is our total indexes of the tile array
                 if (!tiles[i].active) {
                     tiles[i].row = 1;
@@ -132,9 +128,7 @@ int main(){
     }
     // move cursor below the grid
     cout << "\033[" << (ROW + 1) << ";1H"<<endl;
-    cout<< "Your Final Score:"<<score<<endl;
-    
+    cout<< "Your Final Score:"<<score<<endl;   
 
-
-
+    PlaySound(NULL, 0, 0);
 }
