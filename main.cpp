@@ -72,15 +72,17 @@ void keyhandle(Tile tiles[], int maximum, int &score){
             lowest=tiles[i].row;
             saverow=i;
         }
-
     }
     if (saverow != -1 and tiles[saverow].ch == userpress) {
         erase(tiles[saverow].row, tiles[saverow].col);
         if (userpress==tiles[saverow].ch && tiles[saverow].isGreen==false) {
             score=score-1;
+            PlaySound(TEXT("wrong.wav"), NULL, SND_FILENAME | SND_ASYNC);
         }
-        else
+        else {
             score += 1;
+            PlaySound(TEXT("right.wav"), NULL, SND_FILENAME | SND_ASYNC);
+        }
         tiles[saverow].active = false;
 
     }
@@ -97,7 +99,7 @@ void checkEndline(Tile tiles[], int maximum, int &lives) {
 int main(){
     system("cls");
     instructions();
-    // PlaySound(TEXT("mainTrack.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+    // PlaySound(TEXT("mainTrackFinal.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
     grid();
     int score=0;
     int lives =5;
