@@ -44,6 +44,40 @@ void drawKey(int screenRow, int col, char keyChar,bool isGreen) {
         cout << "\033[" << screenRow << ";" << screenCol << "H"<< "\033[32m[" << keyChar << "]\033[0m" << flush;
 
 }
+void comboFunction(int &combo ) {
+    if (combo >=10 && combo<20) {
+        cout << "\033[" << (ROW + 8) << ";1H Combo x1" << flush;
+    }
+     else if (combo>= 20 && combo<30) {
+         cout << "\033[" << (ROW + 8) << ";1H Combo x2" << flush;
+
+     } else if (combo>= 30&& combo<40) {
+         cout << "\033[" << (ROW + 8) << ";1H Combo x3" << flush;
+
+     }
+     else if (combo>= 40 && combo<50) {
+         cout << "\033[" << (ROW + 8) << ";1H Combo x4" << flush;
+     }
+     else if (combo>= 50 && combo<60) {
+         cout << "\033[" << (ROW + 8) << ";1H Combo x6" << flush;
+
+     }
+     else if (combo>= 60 && combo<66) {
+         cout << "\033[" << (ROW + 8) << ";1H Near Perfect" << flush;
+
+     }
+     else if (combo==66) {
+         cout << "\033[" << (ROW + 8) << ";1H Perfect" << flush;
+
+     }
+     else if (combo==0) {
+         cout << "\033[" << (ROW + 8) << ";1H          " << flush;
+
+     }
+
+
+
+}
 void erase(int screenRow, int col){
     int screenCol = (col * 6) + 3;
     cout << "\033[" << screenRow << ";" << screenCol << "H" << "   " << flush;
@@ -60,7 +94,7 @@ void grid(){
     for (int i = 0; i < 8; i++) {
     cout << "  [" << keys[i] << "] ";}
 }
-void keyhandle(Tile tiles[], int maximum, int &score){
+void keyhandle(Tile tiles[], int maximum, int &score,int &combo){
     if (!_kbhit()) {
         return;
     }
@@ -77,11 +111,16 @@ void keyhandle(Tile tiles[], int maximum, int &score){
         erase(tiles[saverow].row, tiles[saverow].col);
         if (userpress==tiles[saverow].ch && tiles[saverow].isGreen==false) {
             score=score-1;
+            combo=0;
+
             PlaySound(TEXT("wrong.wav"), NULL, SND_FILENAME | SND_ASYNC);
         }
         else {
             score += 1;
+            combo =combo+1;
             PlaySound(TEXT("right.wav"), NULL, SND_FILENAME | SND_ASYNC);
+
+
         }
         tiles[saverow].active = false;
 
@@ -89,7 +128,7 @@ void keyhandle(Tile tiles[], int maximum, int &score){
 }
 void checkEndline(Tile tiles[], int maximum, int &lives) {
     for (int i = 0; i < maximum; i++) {
-        if (tiles[i].active && tiles[i].row >= ROW) {
+        if (tiles[i].active && tiles[i].row >= ROW && tiles[i].isGreen==true) {
             lives=lives-1;
 
 
@@ -103,6 +142,7 @@ int main(){
     grid();
     int score=0;
     int lives =5;
+    int combo =0;
     srand(time(0));
     int  probabiltyForGreenRedTiles;
 
@@ -168,7 +208,8 @@ int main(){
             cout << "\033[" << (ROW + 6) << ";1HGame Over : You Loose " << flush;
             return 0;
         }
-        keyhandle(tiles, MAX, score);
+        keyhandle(tiles, MAX, score,combo);
+        comboFunction(combo);
 
         checkEndline(tiles, MAX, lives);
 
