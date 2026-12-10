@@ -11,7 +11,6 @@ using namespace std;
 #include <chrono>
 #include <thread>
 
-
 const int ROW = 12;
 const int COL = 8;
 const char keys[] = "asdfjkl;";
@@ -78,7 +77,7 @@ void keyhandle(Tile tiles[], int maximum, int &score){
 int main(){
     system("cls");
     instructions();
-    PlaySound(TEXT("mainTrack.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+    // PlaySound(TEXT("mainTrack.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
     grid();
     int score=0;
     srand(time(0));
@@ -88,12 +87,32 @@ int main(){
     for (int i = 0; i < MAX; i++) {
         tiles[i].active = false;
     }
-    const int SPAWN_TICKS = 40;// spawning stops after this many ticks
+    const int SPAWN_TICKS = 170;// spawning stops after this many ticks
     int tick = 0;
     // keep running until spawning is over AND every tile has finished
+
+
+    // varibles for game speed
+    int tickGapForMod = 0;
+    int sleepBwDrawAndErase = 0;
+
+    // // CLOCK
+    // int clock = 0;
+
     while (true) {
+        if (tick <= 40) {
+            tickGapForMod = 4;
+            sleepBwDrawAndErase = 500;
+        }else if (tick >40 && tick <= 90){
+            tickGapForMod = 3;
+            sleepBwDrawAndErase = 400;
+        }else {
+            tickGapForMod = 2;
+            sleepBwDrawAndErase = 250;
+        }
+
         //spawn one tile every 4 ticks 
-        if (tick < SPAWN_TICKS && tick % 4 == 0) { 
+        if (tick < SPAWN_TICKS && tick % tickGapForMod == 0) {
             for (int i = 0; i < MAX; i++) { //btw this MAX is our total indexes of the tile array
                 if (!tiles[i].active) {
                     tiles[i].row = 1;
@@ -111,7 +130,7 @@ int main(){
 
         //sleep happens for all drawn tilrs at one time
         keyhandle(tiles, MAX, score);
-        this_thread::sleep_for(chrono::milliseconds(500));
+        this_thread::sleep_for(chrono::milliseconds(sleepBwDrawAndErase));
         //erase all
         bool anyActive = false;
         for (int i = 0; i < MAX; i++) {
@@ -129,6 +148,5 @@ int main(){
     // move cursor below the grid
     cout << "\033[" << (ROW + 1) << ";1H"<<endl;
     cout<< "Your Final Score:"<<score<<endl;   
-
     PlaySound(NULL, 0, 0);
 }

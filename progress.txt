@@ -3,3 +3,9 @@
 3. Falling motion: Move every letter down one row at a steady rate with a timed game loop.
 4. Non-blocking input: Read keypresses without stopping the game and compare each key with the lowest letter on the screen.
 5. Hit and miss handling: Register a hit (correct key), a wrong key (any other key, the letter stays), and a missed letter (reaches the hit line without being typed and is removed). Show counts for each.
+
+
+
+PHASE 2:
+6. Increasing speed: Make the fall interval and the spawn interval shorter over time, with the current speed level on the status line.
+Logic Design https://excalidraw.com/#json=xUvEakFJZGtfbqvX2OIsZ,2nr1QaBVlgeqyVk05tY44Q
