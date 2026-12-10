@@ -19,6 +19,7 @@ struct Tile {
     int col;
     char ch;
     bool active;
+    bool isGreen;
 };
 void instructions(){
     cout<<"\n";
@@ -34,9 +35,14 @@ void instructions(){
     cin.get();
     system("cls");
 }
-void drawKey(int screenRow, int col, char keyChar) {
+void drawKey(int screenRow, int col, char keyChar,bool isGreen) {
     int screenCol = (col * 6) + 3;
-    cout << "\033[" << screenRow << ";" << screenCol << "H" << "[" << keyChar << "]" << flush;
+    if (!isGreen) {
+        cout << "\033[" << screenRow << ";" << screenCol << "H"<< "\033[31m[" << keyChar << "]\033[0m" << flush;
+    }
+    else
+        cout << "\033[" << screenRow << ";" << screenCol << "H"<< "\033[32m[" << keyChar << "]\033[0m" << flush;
+
 }
 void erase(int screenRow, int col){
     int screenCol = (col * 6) + 3;
@@ -62,16 +68,30 @@ void keyhandle(Tile tiles[], int maximum, int &score){
     int lowest=-1;
     int saverow=-1;
     for (int i=0;i<maximum;i++){
-        if (userpress==tiles[i].ch and tiles[i].active==true and tiles[i].row>lowest){
+        if (userpress==tiles[i].ch && tiles[i].active==true && tiles[i].row>lowest){
             lowest=tiles[i].row;
             saverow=i;
         }
+
     }
     if (saverow != -1 and tiles[saverow].ch == userpress) {
         erase(tiles[saverow].row, tiles[saverow].col);
+        if (userpress==tiles[saverow].ch && tiles[saverow].isGreen==false) {
+            score=score-1;
+        }
+        else
+            score += 1;
         tiles[saverow].active = false;
-        score += 1;
-       cout << "\033[" << (ROW + 2) << ";1HScore: " << score << "   " << flush;
+
+    }
+}
+void checkEndline(Tile tiles[], int maximum, int &lives) {
+    for (int i = 0; i < maximum; i++) {
+        if (tiles[i].active && tiles[i].row >= ROW) {
+            lives=lives-1;
+
+
+        }
     }
 }
 int main(){
@@ -80,7 +100,9 @@ int main(){
     // PlaySound(TEXT("mainTrack.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
     grid();
     int score=0;
+    int lives =5;
     srand(time(0));
+    int  probabiltyForGreenRedTiles;
 
     const int MAX = 20;
     Tile tiles[MAX];
@@ -119,6 +141,14 @@ int main(){
                     tiles[i].col = rand() % COL;
                     tiles[i].ch = keys[tiles[i].col];
                     tiles[i].active = true;
+                    //probability theory happening
+                    probabiltyForGreenRedTiles=rand()%10;
+                    if (probabiltyForGreenRedTiles >=0 && probabiltyForGreenRedTiles<=7) {
+                        tiles[i].isGreen=true;
+                    }
+                    else
+                        tiles[i].isGreen=false;
+
                     break;
                 }
             }
@@ -126,10 +156,20 @@ int main(){
         //draw all active tiles
         for (int i = 0; i < MAX; i++)
             if (tiles[i].active)
-                drawKey(tiles[i].row, tiles[i].col, tiles[i].ch);
+                drawKey(tiles[i].row, tiles[i].col, tiles[i].ch,tiles[i].isGreen);
 
         //sleep happens for all drawn tilrs at one time
+
+        cout << "\033[" << (ROW + 2) << ";1HScore: " << score << "   " << flush;
+        cout << "\033[" << (ROW + 4) << ";1HLives: " << lives << "   " << flush;
+        if (lives ==0) {
+            cout << "\033[" << (ROW + 6) << ";1HGame Over : You Loose " << flush;
+            return 0;
+        }
         keyhandle(tiles, MAX, score);
+
+        checkEndline(tiles, MAX, lives);
+
         this_thread::sleep_for(chrono::milliseconds(sleepBwDrawAndErase));
         //erase all
         bool anyActive = false;
@@ -146,7 +186,8 @@ int main(){
         if (tick >= SPAWN_TICKS && !anyActive) break;
     }
     // move cursor below the grid
+
     cout << "\033[" << (ROW + 1) << ";1H"<<endl;
     cout<< "Your Final Score:"<<score<<endl;   
-    PlaySound(NULL, 0, 0);
+    // PlaySound(NULL, 0, 0);
 }
