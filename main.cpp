@@ -21,6 +21,7 @@ struct Tile {
     bool active;
     bool isGreen;
 };
+
 void instructions(){
     cout<<"\n";
     cout<<"--------------------------\n";
@@ -76,7 +77,6 @@ void comboFunction(int &combo ) {
      }
 
 
-
 }
 void erase(int screenRow, int col){
     int screenCol = (col * 6) + 3;
@@ -112,18 +112,14 @@ void keyhandle(Tile tiles[], int maximum, int &score,int &combo){
         if (userpress==tiles[saverow].ch && tiles[saverow].isGreen==false) {
             score=score-1;
             combo=0;
-
             PlaySound(TEXT("wrong.wav"), NULL, SND_FILENAME | SND_ASYNC);
         }
         else {
             score += 1;
             combo =combo+1;
             PlaySound(TEXT("right.wav"), NULL, SND_FILENAME | SND_ASYNC);
-
-
         }
         tiles[saverow].active = false;
-
     }
 }
 void checkEndline(Tile tiles[], int maximum, int &lives) {
@@ -131,18 +127,93 @@ void checkEndline(Tile tiles[], int maximum, int &lives) {
         if (tiles[i].active && tiles[i].row >= ROW && tiles[i].isGreen==true) {
             lives=lives-1;
 
-
         }
     }
 }
+
+void goldRush(int &score) {
+    const int MAX = 20;
+    Tile tiles[MAX];
+
+    for (int i = 0; i < MAX; i++) {
+        tiles[i].active = false;
+    }
+    const int SPAWN_TICKS = 20;// spawning stops after this many ticks
+    int tick = 0;
+    // keep running until spawning is over AND every tile has finished
+    while (true) {
+        if (tick < SPAWN_TICKS && tick % 1==0) {
+            for (int i = 0; i < MAX; i++) { //btw this MAX is our total indexes of the tile array
+                if (!tiles[i].active) {
+                    tiles[i].row = 1;
+                    tiles[i].col = rand() % COL;
+                    tiles[i].ch = keys[tiles[i].col];
+                    tiles[i].active = true;
+                    //always green tiles
+                    tiles[i].isGreen=true;
+                    break;
+                }
+            }
+        }
+
+        //draw all active tiles
+        for (int i = 0; i < MAX; i++)
+            if (tiles[i].active)
+                drawKey(tiles[i].row, tiles[i].col, tiles[i].ch,tiles[i].isGreen);
+
+        //sleep happens for all drawn tilrs at one time
+
+        this_thread::sleep_for(chrono::milliseconds(500));
+
+
+        cout << "\033[" << (ROW + 2) << ";1HScore: " << score << "   " << flush;
+
+        if (_kbhit()) {
+
+        char userpress=getch();
+        int lowest=-1;
+        int saverow=-1;
+        for (int i=0;i<MAX;i++){
+            if (userpress==tiles[i].ch && tiles[i].active==true && tiles[i].row>lowest){
+                lowest=tiles[i].row;
+                saverow=i;
+            }
+        }
+
+        if (saverow != -1 and tiles[saverow].ch == userpress) {
+            erase(tiles[saverow].row, tiles[saverow].col);
+            score += 1;
+            PlaySound(TEXT("right.wav"), NULL, SND_FILENAME | SND_ASYNC);
+            tiles[saverow].active = false;
+        }
+        }
+
+        bool anyActive = false;
+        for (int i = 0; i < MAX; i++) {
+            if (tiles[i].active) {
+                erase(tiles[i].row, tiles[i].col);
+                tiles[i].row++;
+                if (tiles[i].row > ROW) tiles[i].active = false;
+                else anyActive = true;
+            }
+        }
+        tick++;
+        // stop when no more spawning and no tile is left
+        if (tick >= SPAWN_TICKS && !anyActive) break;
+    }
+}
+
 int main(){
     system("cls");
     instructions();
     // PlaySound(TEXT("mainTrackFinal.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
     grid();
     int score=0;
-    int lives =5;
+    int lives =50;
     int combo =0;
+    // acuuracy
+    int  greenKeyPress=0;
+    int redKeyPress=0;
     srand(time(0));
     int  probabiltyForGreenRedTiles;
 
@@ -165,12 +236,18 @@ int main(){
 
     while (true) {
         if (tick <= 40) {
+            cout << "\033[" << (5) << ";100H LEVEL ONE "  << flush;
             tickGapForMod = 4;
             sleepBwDrawAndErase = 500;
+
         }else if (tick >40 && tick <= 90){
+            cout << "\033[" << (5) << ";100H LEVEL TWO"  << flush;
+
             tickGapForMod = 3;
             sleepBwDrawAndErase = 400;
         }else {
+            cout << "\033[" << (5) << ";100H LEVEL THREE "  << flush;
+
             tickGapForMod = 2;
             sleepBwDrawAndErase = 250;
         }
@@ -229,8 +306,13 @@ int main(){
         if (tick >= SPAWN_TICKS && !anyActive) break;
     }
     // move cursor below the grid
+    cout << "\033[" << (8) << ";100H GOLD RUSH "  << flush;
+
+    goldRush(score);
+
 
     cout << "\033[" << (ROW + 1) << ";1H"<<endl;
     cout<< "Your Final Score:"<<score<<endl;   
     // PlaySound(NULL, 0, 0);
+
 }
